@@ -252,6 +252,17 @@ config.keys = {
 		mods = "CTRL",
 		action = wezterm.action.ActivateLastTab,
 	},
+	-- Ctrl+Shift+Home / Ctrl+Shift+1 把当前标签移到第一位
+	{
+		key = "Home",
+		mods = "CTRL|SHIFT",
+		action = wezterm.action.MoveTab(0),
+	},
+	{
+		key = "1",
+		mods = "CTRL|SHIFT",
+		action = wezterm.action.MoveTab(0),
+	},
 	-- 补齐 macOS 习惯的分屏/面板键(默认只有 Ctrl+Alt 系,不便按)
 	{
 		key = "d",
