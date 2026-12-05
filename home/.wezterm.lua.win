@@ -1,33 +1,84 @@
 local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 
-local my_colorscheme_dark = wezterm.color.get_builtin_schemes()["Tokyo Night Storm"]
-my_colorscheme_dark.cursor_bg = "#47FF9C"
-my_colorscheme_dark.cursor_border = "#47FF9C"
-local my_colorscheme_light = wezterm.color.get_builtin_schemes()["Tokyo Night Day"]
-my_colorscheme_light.cursor_bg = "#47FF9C"
-my_colorscheme_light.cursor_border = "#47FF9C"
-
+-- Tokyo Night 明暗两套,光标统一为荧光绿
+local schemes = {
+	dark = wezterm.color.get_builtin_schemes()["Tokyo Night Storm"],
+	light = wezterm.color.get_builtin_schemes()["Tokyo Night Day"],
+}
+for _, scheme in pairs(schemes) do
+	scheme.cursor_bg = "#47FF9C"
+	scheme.cursor_border = "#47FF9C"
+end
 config.color_schemes = {
-	["my_colorscheme_dark"] = my_colorscheme_dark,
-	["my_colorscheme_light"] = my_colorscheme_light,
+	my_colorscheme_dark = schemes.dark,
+	my_colorscheme_light = schemes.light,
 }
 config.color_scheme = "my_colorscheme_dark"
 
-local TAB_BAR_BG = config.color_schemes[config.color_scheme].ansi[1]
-local ACTIVE_TAB_BG = config.color_schemes[config.color_scheme].brights[5]
-local ACTIVE_TAB_FG = config.color_schemes[config.color_scheme].background
-local HOVER_TAB_BG = config.color_schemes[config.color_scheme].ansi[7]
-local HOVER_TAB_FG = config.color_schemes[config.color_scheme].background
-local NORMAL_TAB_BG = config.color_schemes[config.color_scheme].ansi[1]
-local NORMAL_TAB_FG = config.color_schemes[config.color_scheme].ansi[8]
-
--- Catppuccin Macchiato
-config.colors = {
-	tab_bar = {
-		background = TAB_BAR_BG,
-	},
+-- 窗口 chrome 的底色:标题栏/标签栏色和悬停色(Tokyo Night 官方主题里的标题栏色),
+-- 比终端底色深一档。其余 chrome 颜色直接取自当前配色。
+local chrome = {
+	dark = { titlebar = "#1f2335", hover = "#292e42" },
+	light = { titlebar = "#d5d6db", hover = "#dcdee6" },
 }
+
+-- 标题栏/标签栏字体:Win11 的界面字体 Segoe UI Variable。
+-- 花式标签栏不会自动回退到 Nerd Font,图标和中文要在这里列出对应的字体
+local UI_FONT = wezterm.font_with_fallback({
+	{ family = "Segoe UI Variable Text", weight = "Regular" },
+	"Segoe UI",
+	"Microsoft YaHei UI",
+	"Maple Mono NF CN",
+})
+
+-- 标题栏/标签栏配色跟随当前主题,明暗切换时窗口 chrome 一起跟着变
+local function window_frame(scheme, theme)
+	return {
+		font = UI_FONT,
+		font_size = 10.0,
+
+		active_titlebar_bg = theme.titlebar,
+		inactive_titlebar_bg = theme.titlebar,
+		active_titlebar_fg = scheme.foreground,
+		inactive_titlebar_fg = scheme.ansi[8],
+	}
+end
+
+local function tab_colors(scheme, theme)
+	return {
+		-- 标签之间不画分隔线
+		inactive_tab_edge = theme.titlebar,
+		-- 活动标签与内容区同色(Windows Terminal 的样式),靠上方圆角和更亮的文字区分
+		active_tab = {
+			bg_color = scheme.background,
+			fg_color = scheme.foreground,
+		},
+		inactive_tab = {
+			bg_color = theme.titlebar,
+			fg_color = scheme.ansi[8],
+		},
+		inactive_tab_hover = {
+			bg_color = theme.hover,
+			fg_color = scheme.foreground,
+		},
+		new_tab = {
+			bg_color = theme.titlebar,
+			fg_color = scheme.ansi[8],
+		},
+		new_tab_hover = {
+			bg_color = theme.hover,
+			fg_color = scheme.foreground,
+			italic = false,
+		},
+	}
+end
+
+config.window_frame = window_frame(schemes.dark, chrome.dark)
+config.colors = { tab_bar = tab_colors(schemes.dark, chrome.dark) }
+-- 命令面板(Ctrl+Shift+P)也跟着主题走
+config.command_palette_bg_color = chrome.dark.titlebar
+config.command_palette_fg_color = schemes.dark.foreground
 
 config.font = wezterm.font("Maple Mono NF CN")
 config.harfbuzz_features = { "zero" }
@@ -37,120 +88,57 @@ config.cursor_thickness = "200%"
 config.default_cursor_style = "BlinkingBlock"
 config.cursor_blink_rate = 300
 
+-- 标签栏:花式标签栏 + Windows 风格的最小化/最大化/关闭按钮集成在标签栏右端,
+-- 去掉原生标题栏,窗口顶部只留一条标签栏。
+-- 注:集成按钮模式下标签条必须常驻(按钮画在标签条里),
+-- hide_tab_bar_if_only_one_tab 对此模式无效,故不设置。
 config.enable_tab_bar = true
 config.tab_bar_at_bottom = false
-config.hide_tab_bar_if_only_one_tab = false
-config.use_fancy_tab_bar = false
+config.use_fancy_tab_bar = true
 config.tab_max_width = 64
-
--- The filled in variant of the > symbol
-local SOLID_RIGHT_ARROW = wezterm.nerdfonts.pl_left_hard_divider
-
-wezterm.on("format-tab-title", function(tab, tabs, panes, _config, hover, max_width)
-	local background = NORMAL_TAB_BG
-	local foreground = NORMAL_TAB_FG
-
-	local is_first = tab.tab_id == tabs[1].tab_id
-	local is_last = tab.tab_id == tabs[#tabs].tab_id
-
-	if tab.is_active then
-		background = ACTIVE_TAB_BG
-		foreground = ACTIVE_TAB_FG
-	elseif hover then
-		background = HOVER_TAB_BG
-		foreground = HOVER_TAB_FG
-	end
-
-	local leading_fg = NORMAL_TAB_FG
-	local leading_bg = background
-
-	local trailing_fg = background
-	local trailing_bg = NORMAL_TAB_BG
-
-	if is_first then
-		if tab.is_active then
-			leading_fg = ACTIVE_TAB_BG
-		else
-			leading_fg = background
-		end
-	else
-		leading_fg = NORMAL_TAB_BG
-	end
-
-	if is_last then
-		if tab.is_active then
-			trailing_fg = ACTIVE_TAB_BG
-		end
-		trailing_bg = TAB_BAR_BG
-	else
-		trailing_bg = NORMAL_TAB_BG
-	end
-
-	local title = tab.active_pane.title
-	local titleIcon = " " .. wezterm.nerdfonts.cod_terminal .. " "
-	if wezterm.truncate_right(title, 1) == "" then
-		titleIcon = " "
-	end
-	if string.find(title, "@", 1, true) then
-		titleIcon = " " .. wezterm.nerdfonts.cod_remote_explorer .. " "
-	end
-
-	return {
-		{ Attribute = { Italic = tab.is_active and true or false } },
-		{ Attribute = { Intensity = tab.is_active and "Bold" or "Normal" } },
-		{ Background = { Color = leading_bg } },
-		{ Foreground = { Color = leading_fg } },
-		{ Text = SOLID_RIGHT_ARROW },
-		{ Background = { Color = background } },
-		{ Foreground = { Color = foreground } },
-		{ Text = titleIcon .. title .. " " },
-		{ Background = { Color = trailing_bg } },
-		{ Foreground = { Color = trailing_fg } },
-		{ Text = SOLID_RIGHT_ARROW },
-	}
+-- 隐藏标签上的关闭按钮。该选项目前仅 nightly 版支持(20240203 稳定版没有),
+-- 用 pcall 包裹:当前版本静默跳过,换 nightly 后自动生效
+pcall(function()
+	config.show_close_tab_button_in_tabs = false
 end)
 
-config.tab_bar_style = {
-	new_tab = wezterm.format({
-		{ Background = { Color = HOVER_TAB_BG } },
-		{ Foreground = { Color = TAB_BAR_BG } },
-		{ Text = SOLID_RIGHT_ARROW },
-		{ Background = { Color = HOVER_TAB_BG } },
-		{ Foreground = { Color = HOVER_TAB_FG } },
-		{ Text = " " .. wezterm.nerdfonts.cod_empty_window .. "  " },
-		{ Background = { Color = TAB_BAR_BG } },
-		{ Foreground = { Color = HOVER_TAB_BG } },
-		{ Text = SOLID_RIGHT_ARROW },
-	}),
-	new_tab_hover = wezterm.format({
-		{ Attribute = { Italic = false } },
-		{ Attribute = { Intensity = "Bold" } },
-		{ Background = { Color = NORMAL_TAB_BG } },
-		{ Foreground = { Color = TAB_BAR_BG } },
-		{ Text = SOLID_RIGHT_ARROW },
-		{ Background = { Color = NORMAL_TAB_BG } },
-		{ Foreground = { Color = NORMAL_TAB_FG } },
-		{ Text = " " .. wezterm.nerdfonts.cod_empty_window .. "  " },
-		{ Background = { Color = TAB_BAR_BG } },
-		{ Foreground = { Color = NORMAL_TAB_BG } },
-		{ Text = SOLID_RIGHT_ARROW },
-	}),
-}
+-- 按钮样式在 Windows 上默认就是 "Windows",写明以免以后默认值变化
+config.window_decorations = "INTEGRATED_BUTTONS|RESIZE"
+config.integrated_title_button_style = "Windows"
+
+-- 标签图标:标题里带 @(user@host,WSL 的默认标题)用远程图标,其余用终端图标;
+-- 标题已自带 Nerd Font 图标前缀(某些工具设置)时不再追加。
+-- 花式标签栏的标签底色/文字色来自 colors.tab_bar,这里只返回文字本身
+wezterm.on("format-tab-title", function(tab, _tabs, _panes, _config, _hover, max_width)
+	local title = tab.active_pane.title
+	local icon = " " .. wezterm.nerdfonts.cod_terminal .. " "
+	if wezterm.truncate_right(title, 1) == "\u{e6ae}" then
+		icon = " "
+	end
+	if title:find("@", 1, true) then
+		icon = " " .. wezterm.nerdfonts.cod_remote_explorer .. " "
+	end
+	return wezterm.truncate_right(icon .. title .. " ", max_width)
+end)
 
 config.enable_kitty_keyboard = true
 config.enable_csi_u_key_encoding = false
 
 config.default_prog = {"wsl"}
-config.window_decorations = "RESIZE"
-config.native_macos_fullscreen_mode = true
+
+-- 窗口材质:Mica 是 Win11 应用主窗口的默认材质(带一点桌面壁纸的色调),需要 Win11 22H2+。
+-- 不透明度越低 Mica 越明显,但不要设成 0:Mica 的明暗跟的是 Windows 系统主题,
+-- 用 Leader+T 手动切到相反配色时,要靠终端自己的底色保证文字可读。
+-- 想要更透的毛玻璃(亚克力)就把材质改回 "Acrylic"
 config.window_background_opacity = 0.80
-config.win32_system_backdrop = "Acrylic"
-config.macos_window_background_blur = 28
+config.win32_system_backdrop = "Mica"
+
+-- 内容四周留白(Windows Terminal 的默认值是 8px)
 config.window_padding = {
-	left = 0,
-	right = 0,
-	top = 0,
-	bottom = 0,
+	left = "8px",
+	right = "8px",
+	top = "8px",
+	bottom = "8px",
 }
 
 config.inactive_pane_hsb = {
@@ -166,23 +154,40 @@ local function scheme_for_appearance(appearance)
 	end
 end
 
-wezterm.on("window-config-reloaded", function(window, pane)
-	local overrides = window:get_config_overrides() or {}
-	local scheme = scheme_for_appearance(window:get_appearance())
-	if overrides.color_scheme ~= scheme then
-		overrides.color_scheme = scheme
-		window:set_config_overrides(overrides)
+local function scheme_key(name)
+	if name:find("dark") then
+		return "dark"
 	end
+	return "light"
+end
+
+-- 配色和窗口 chrome 一起下发,避免出现"浅色内容 + 深色标题栏"
+local function apply_scheme(window, scheme_name)
+	local overrides = window:get_config_overrides() or {}
+	if overrides.color_scheme == scheme_name and overrides.colors then
+		return
+	end
+	local key = scheme_key(scheme_name)
+	overrides.color_scheme = scheme_name
+	overrides.window_frame = window_frame(schemes[key], chrome[key])
+	overrides.colors = { tab_bar = tab_colors(schemes[key], chrome[key]) }
+	overrides.command_palette_bg_color = chrome[key].titlebar
+	overrides.command_palette_fg_color = schemes[key].foreground
+	window:set_config_overrides(overrides)
+end
+
+wezterm.on("window-config-reloaded", function(window, _pane)
+	apply_scheme(window, scheme_for_appearance(window:get_appearance()))
 end)
 
-wezterm.on("toggle-color-scheme", function(window, pane)
+wezterm.on("toggle-color-scheme", function(window, _pane)
 	local overrides = window:get_config_overrides() or {}
-	if overrides.color_scheme == "my_colorscheme_dark" then
-		overrides.color_scheme = "my_colorscheme_light"
+	local current = overrides.color_scheme or config.color_scheme
+	if scheme_key(current) == "dark" then
+		apply_scheme(window, "my_colorscheme_light")
 	else
-		overrides.color_scheme = "my_colorscheme_dark"
+		apply_scheme(window, "my_colorscheme_dark")
 	end
-	window:set_config_overrides(overrides)
 end)
 
 config.leader = { key = "p", mods = "SUPER", timeout_milliseconds = 1000 }
