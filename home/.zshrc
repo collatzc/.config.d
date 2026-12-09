@@ -344,3 +344,14 @@ esac
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# clip
+if [[ "$OSTYPE" == "darwin"* ]]; then
+  alias clip='pbcopy'
+elif [[ -n "$WAYLAND_DISPLAY" ]]; then
+  alias clip='wl-copy'
+elif [[ -n "$DISPLAY" ]]; then
+  alias clip='xclip -selection clipboard'
+elif command -v clip.exe >/dev/null 2>&1; then
+  alias clip='clip.exe'
+fi
