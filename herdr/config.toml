@@ -73,9 +73,16 @@ row_gap = 1
 [ui.sidebar.spaces]
 row_gap = 1
 
-# ── 通知:走 macOS 系统通知中心 ─────────────────────────────────────
+# ── 通知 ───────────────────────────────────────────────────────────
+# agent 完成/需要输入时的弹窗通知。
+# 2026-12:关闭 OS 级通知。dotfiles 会把这份配置同步到远程机器,
+# 而 herdr 的 system 通知在 SSH/无通知服务环境下会同步阻塞客户端,
+# 且本机未装 terminal-notifier 时走 osascript 回退,每次完成都会
+# 卡顿/产生异常通知(herdr#3213、#5377)。本地想要系统通知时,
+# 先 `brew install terminal-notifier` 再改回 delivery = "system";
+# 跨 SSH 机器的轻量替代是 delivery = "terminal"(依赖外层终端支持)。
 [ui.toast]
-delivery = "system"
+delivery = "off"
 
 [experimental]
 pane_history = false
