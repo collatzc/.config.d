@@ -77,6 +77,16 @@ if [ -d "/opt/homebrew/share/zsh-syntax-highlighting" ]; then
   source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 fi
 
+# [linux/*] zsh-autosuggestions(Arch/Manjaro 包路径)
+if [ -d "/usr/share/zsh/plugins/zsh-autosuggestions" ]; then
+  source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+fi
+
+# [linux/*] zsh-syntax-highlighting
+if [ -d "/usr/share/zsh/plugins/zsh-syntax-highlighting" ]; then
+  source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi
+
 # [darwin/*] kitty
 if [ "$TERM" = "xterm-kitty" ]; then
   export KITTY_CONFIG_DIRECTORY="$HOME/.config/kitty"

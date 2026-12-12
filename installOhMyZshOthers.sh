@@ -13,7 +13,7 @@
 #
 # 不含: flutter/cuda/texlive/anaconda/Android SDK 等大件(在 .zshrc 里只是 PATH 探测,非必需)。
 #
-# 支持 macOS(Homebrew)与 Arch Linux(pacman);已安装的自动跳过。
+# 支持 macOS(Homebrew)与 Arch 系(含 Manjaro,pacman);已安装的自动跳过。
 # 只装依赖,不改任何配置文件。
 
 set -uo pipefail
@@ -122,9 +122,14 @@ install_macos() {
 	fi
 }
 
-# ---------- Arch Linux ----------
-install_arch() {
-	info 'Arch Linux: pacman 安装基础包(全部来自官方仓库,--needed 自动跳过已装)'
+# ---------- Arch 系(Arch / Manjaro) ----------
+install_archlinux() {
+	local distro='arch'
+	[ -r /etc/os-release ] && distro="$(sed -n 's/^ID=//p' /etc/os-release | head -n1)"
+	case "$distro" in
+		manjaro) info 'Manjaro: pacman 安装基础包(包名与 Arch 一致,--needed 自动跳过已装)' ;;
+		*)       info 'Arch Linux: pacman 安装基础包(全部来自官方仓库,--needed 自动跳过已装)' ;;
+	esac
 	local pkgs=(zsh git curl python neovim lazygit kitty nvm zsh-autosuggestions zsh-syntax-highlighting rust wl-clipboard xclip)
 	sudo pacman -S --needed --refresh "${pkgs[@]}" || fail 'pacman 部分包安装失败,请检查上方输出'
 
@@ -140,6 +145,9 @@ install_arch() {
 	elif have paru; then
 		info 'paru -S go-chroma-bin'
 		paru -S --needed go-chroma-bin || fail 'go-chroma-bin (AUR) 安装失败'
+	elif have pamac; then
+		info 'pamac build go-chroma-bin(需已在 pamac 里启用 AUR 支持)'
+		pamac build go-chroma-bin || fail 'go-chroma-bin (AUR) 安装失败'
 	elif have go; then
 		info 'go install chroma CLI...'
 		go install github.com/alecthomas/chroma/v2/cmd/chroma@latest || fail 'chroma 编译安装失败'
@@ -166,14 +174,14 @@ case "$(uname -s)" in
 		;;
 	Linux)
 		if have pacman; then
-			install_arch
+			install_archlinux
 		else
-			fail '仅支持 macOS / Arch Linux(未检测到 pacman),退出'
+			fail '仅支持 macOS / Arch 系(未检测到 pacman),退出'
 			exit 1
 		fi
 		;;
 	*)
-		fail "仅支持 macOS / Arch Linux,当前系统: $(uname -s)"
+		fail "仅支持 macOS / Arch 系(含 Manjaro),当前系统: $(uname -s)"
 		exit 1
 		;;
 esac

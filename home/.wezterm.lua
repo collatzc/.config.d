@@ -247,6 +247,13 @@ config.keys = {
 		mods = "LEADER",
 		action = wezterm.action.CloseCurrentPane({ confirm = true }),
 	},
+	-- LEADER r: 重置当前面板的终端状态(SSH 里的 TUI 断连后残留的鼠标/焦点上报/
+	-- kitty 键盘等模式会导致乱码,这个一次清干净;键位解码先于按键编码,乱码时也能触发)
+	{
+		key = "r",
+		mods = "LEADER",
+		action = wezterm.action.ResetTerminal,
+	},
 	{
 		key = "Tab",
 		mods = "CTRL",
@@ -302,8 +309,13 @@ config.keys = {
 }
 
 config.mouse_bindings = {
+	-- ⌘+按住拖动:移动窗口。必须用 Drag 事件(按住移动时触发),不能写成 Up:
+	-- StartWindowDrag 只记录一个拖动锚点,收到"左键释放"才结束(mouseevent.rs:128),
+	-- 在松开时触发就永远等不到释放 → 窗口一直粘在鼠标上,Escape 也甩不掉(点一下才停)。
+	-- 复制时若在选区还按着的时候按 ⌘C,松开左键就会带 ⌘ 命中这条,这就是之前粘住的诱因。
+	-- 注:默认绑定本就是 ⌘ / CTRL+SHIFT+按住拖动(inputmap.rs),这条只是显式写出来
 	{
-		event = { Up = { streak = 1, button = "Left" } },
+		event = { Drag = { streak = 1, button = "Left" } },
 		mods = "SUPER",
 		action = wezterm.action.StartWindowDrag,
 	},
