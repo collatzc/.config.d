@@ -59,7 +59,7 @@ config.colors = { tab_bar = tab_colors(schemes.dark) }
 
 config.font = wezterm.font("Maple Mono NF CN")
 config.harfbuzz_features = { "zero" }
-config.font_size = 15
+config.font_size = 14
 
 config.front_end = "WebGpu"
 
@@ -87,27 +87,67 @@ config.native_macos_fullscreen_mode = true
 -- 标签图标:按前台命令配 Nerd Font 图标,映射与 kitty 的 tab_bar.py 保持一致
 local ICONS = {
 	-- 编辑器
-	nvim = "\u{e725}", vim = "\u{e725}", vi = "\u{e725}", view = "\u{e725}", vimdiff = "\u{e725}",
+	nvim = "\u{e725}",
+	vim = "\u{e725}",
+	vi = "\u{e725}",
+	view = "\u{e725}",
+	vimdiff = "\u{e725}",
 	-- Git
-	git = "\u{e0a0}", lazygit = "\u{e0a0}", tig = "\u{e0a0}", gh = "\u{e0a0}", gitui = "\u{e0a0}",
+	git = "\u{e0a0}",
+	lazygit = "\u{e0a0}",
+	tig = "\u{e0a0}",
+	gh = "\u{e0a0}",
+	gitui = "\u{e0a0}",
 	-- Python
-	python = "\u{e606}", python3 = "\u{e606}", ipython = "\u{e606}", pip = "\u{e606}",
-	pip3 = "\u{e606}", pipx = "\u{e606}", uv = "\u{e606}", uvx = "\u{e606}", pytest = "\u{e606}",
+	python = "\u{e606}",
+	python3 = "\u{e606}",
+	ipython = "\u{e606}",
+	pip = "\u{e606}",
+	pip3 = "\u{e606}",
+	pipx = "\u{e606}",
+	uv = "\u{e606}",
+	uvx = "\u{e606}",
+	pytest = "\u{e606}",
 	-- Node / JS
-	node = "\u{e718}", npm = "\u{e718}", npx = "\u{e718}", pnpm = "\u{e718}", yarn = "\u{e718}",
-	bun = "\u{e718}", deno = "\u{e718}", tsc = "\u{e718}", tsx = "\u{e718}", vite = "\u{e718}",
+	node = "\u{e718}",
+	npm = "\u{e718}",
+	npx = "\u{e718}",
+	pnpm = "\u{e718}",
+	yarn = "\u{e718}",
+	bun = "\u{e718}",
+	deno = "\u{e718}",
+	tsc = "\u{e718}",
+	tsx = "\u{e718}",
+	vite = "\u{e718}",
 	-- Go / Rust
-	go = "\u{e626}", gofmt = "\u{e626}", cargo = "\u{e7a8}", rustc = "\u{e7a8}", rustup = "\u{e7a8}",
+	go = "\u{e626}",
+	gofmt = "\u{e626}",
+	cargo = "\u{e7a8}",
+	rustc = "\u{e7a8}",
+	rustup = "\u{e7a8}",
 	-- 监控
-	htop = "\u{f080}", btop = "\u{f080}", top = "\u{f080}", atop = "\u{f080}", btm = "\u{f080}",
+	htop = "\u{f080}",
+	btop = "\u{f080}",
+	top = "\u{f080}",
+	atop = "\u{f080}",
+	btm = "\u{f080}",
 	-- 文档
-	man = "\u{f02d}", tldr = "\u{f02d}",
+	man = "\u{f02d}",
+	tldr = "\u{f02d}",
 	-- 容器
-	docker = "\u{f308}", ["docker-compose"] = "\u{f308}", lazydocker = "\u{f308}", colima = "\u{f308}",
+	docker = "\u{f308}",
+	["docker-compose"] = "\u{f308}",
+	lazydocker = "\u{f308}",
+	colima = "\u{f308}",
 	-- 数据库
-	psql = "\u{e76e}", mysql = "\u{e76e}", sqlite3 = "\u{e76e}", mongosh = "\u{e76e}", ["redis-cli"] = "\u{e76e}",
+	psql = "\u{e76e}",
+	mysql = "\u{e76e}",
+	sqlite3 = "\u{e76e}",
+	mongosh = "\u{e76e}",
+	["redis-cli"] = "\u{e76e}",
 	-- 构建
-	make = "\u{f121}", cmake = "\u{f121}",
+	make = "\u{f121}",
+	cmake = "\u{f121}",
 }
 
 local REMOTE_COMMANDS = { ssh = true, mosh = true, scp = true, sftp = true, rsync = true, telnet = true }
